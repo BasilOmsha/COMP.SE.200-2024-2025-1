@@ -78,7 +78,9 @@ describe("TC_reduce_01: positive and boundary cases", () => {
       expect(iteratee).not.toHaveBeenCalled();
     },
   );
+});
 
+describe("AI_reduce_01: characterize empty collections", () => {
   // Characterization: the doc comment does not specify empty collections.
   test.each([
     ["array", []],
@@ -95,7 +97,7 @@ describe("TC_reduce_01: positive and boundary cases", () => {
   );
 });
 
-describe("TC_reduce_02: malformed inputs", () => {
+describe("AI_reduce_02: characterize malformed inputs", () => {
   // Characterization: the doc comment does not specify malformed inputs.
   test.each([null, undefined, ""])(
     "returns the seed for invalid collection %p without calling the iteratee",
