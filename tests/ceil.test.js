@@ -1,4 +1,6 @@
 import ceil from "../src/ceil.js";
+import add from "../src/add.js";
+import toNumber from "../src/toNumber.js";
 
 describe("TC_ceil_01: positive and boundary cases", () => {
   // Test cases from ceil.js doc.
@@ -42,5 +44,28 @@ describe("TC_ceil_01: positive and boundary cases", () => {
 
   test("preserves an exact multiple of 100 at precision -2", () => {
     expect(ceil(6100, -2)).toBe(6100);
+  });
+});
+
+describe("AI_ceil_01: cart totals from text prices", () => {
+  test("rounds the combined price once, after adding both cart lines", () => {
+    const subtotal = add(toNumber("0.145"), toNumber("0.202"));
+
+    // 0.347 rounds up to 0.35; rounding each line first would charge 0.36.
+    expect(ceil(subtotal, 2)).toBe(0.35);
+  });
+
+  test("keeps an unparseable price from becoming a numeric total", () => {
+    expect(ceil(toNumber("price pending"), 2)).toBeNaN();
+  });
+});
+
+describe("AI_ceil_02: search result page counts", () => {
+  test.each([
+    [0, 0],
+    [4, 1],
+    [5, 2],
+  ])("allocates pages for %i matches at four per page", (matches, pages) => {
+    expect(ceil(matches / 4)).toBe(pages);
   });
 });

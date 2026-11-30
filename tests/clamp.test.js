@@ -1,4 +1,5 @@
 import clamp from "../src/clamp.js";
+import toNumber from "../src/toNumber.js";
 
 describe("TC_clamp_01: positive and boundary cases", () => {
   // Test case from clamp.js doc
@@ -34,5 +35,17 @@ describe("TC_clamp_01: positive and boundary cases", () => {
 
   test("returns zero when both bounds are zero", () => {
     expect(clamp(1, 0, 0)).toBe(0);
+  });
+});
+
+describe("AI_clamp_01: cart quantity updates", () => {
+  test("limits a quantity entered as text to the remaining stock", () => {
+    const quantity = clamp(toNumber(" 8 "), 1, 6);
+
+    expect(quantity).toBe(6);
+  });
+
+  test("preserves NaN for an unparseable quantity", () => {
+    expect(clamp(toNumber("two"), 1, 6)).toBeNaN();
   });
 });
