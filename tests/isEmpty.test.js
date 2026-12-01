@@ -1,4 +1,5 @@
 import isEmpty from "../src/isEmpty.js";
+import get from "../src/get.js";
 
 describe("TC_isEmpty_01: positive and boundary cases", () => {
   // Test cases from isEmpty.js doc.
@@ -65,5 +66,28 @@ describe("TC_isEmpty_01: positive and boundary cases", () => {
     ["an own enumerable string key with a blank value", { name: "" }, false],
   ])("checks an object with %s", (_description, value, expected) => {
     expect(isEmpty(value)).toBe(expected);
+  });
+});
+
+describe("AI_isEmpty_01: catalogue submission fields", () => {
+  test.each([
+    [{ name: "Rye", price: "2.50", producer: "Mill", description: "" }, []],
+    [{ name: "", price: "2.50" }, ["name", "producer"]],
+  ])("identifies the empty mandatory fields in %p", (product, expected) => {
+    const requiredFields = ["name", "price", "producer"];
+    const missing = requiredFields.filter((field) => isEmpty(get(product, field)));
+
+    expect(missing).toEqual(expected);
+  });
+});
+
+describe("AI_isEmpty_02: cart contents after removal", () => {
+  test("an empty cart map stays empty even when it has a currency property", () => {
+    const lines = new Map([["rye", 1]]);
+    lines.currency = "EUR";
+
+    expect(isEmpty(lines)).toBe(false);
+    lines.delete("rye");
+    expect(isEmpty(lines)).toBe(true);
   });
 });

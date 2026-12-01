@@ -38,3 +38,23 @@ describe("TC_upperFirst_01: positive and boundary cases", () => {
     expect(upperFirst("äyriäiset")).toBe("Äyriäiset");
   });
 });
+
+describe("AI_upperFirst_01: multilingual catalogue descriptions", () => {
+  test.each([
+    ["e\u0301clair au Chocolat", "E\u0301clair au Chocolat"],
+    ["ßauer", "SSauer"],
+    ["👩‍🌾 farm eggs", "👩‍🌾 farm eggs"],
+  ])("formats %p without changing the trailing text", (description, expected) => {
+    expect(upperFirst(description)).toBe(expected);
+  });
+});
+
+describe("AI_upperFirst_02: characterize non-string descriptions", () => {
+  test("returns a blank description for null", () => {
+    expect(upperFirst(null)).toBe("");
+  });
+
+  test("throws TypeError for a nonzero numeric description", () => {
+    expect(() => upperFirst(42)).toThrow(TypeError);
+  });
+});
