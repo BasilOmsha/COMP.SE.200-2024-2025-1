@@ -1,4 +1,6 @@
 import get from "../src/get.js";
+import toNumber from "../src/toNumber.js";
+import add from "../src/add.js";
 
 describe("TC_get_01: positive and boundary cases", () => {
     const object = { a: [{ b: { c: 3 } }] };
@@ -43,5 +45,43 @@ describe("TC_get_01: positive and boundary cases", () => {
 
     test.each([null, undefined])("returns the default when the product is %p", (missingProduct) => {
         expect(get(missingProduct, "name", "unknown")).toBe("unknown");
+    });
+});
+
+describe("AI_get_01: characterize paths the doc does not cover", () => {
+    test("reads a key that itself contains a dot", () => {
+        expect(get({ "price.eur": 2.5 }, "price.eur")).toBe(2.5);
+    });
+
+    test("returns undefined for a missing field when no default is given", () => {
+        expect(get({ name: "Milk" }, "category")).toBeUndefined();
+    });
+
+    test("returns the default for an empty path", () => {
+        expect(get({ name: "Milk" }, [], "none")).toBe("none");
+    });
+});
+
+describe("AI_get_02: new product from the producer view", () => {
+    const submitted = {
+        name: "Rye bread",
+        price: "3.40",
+        producer: { name: "Leipomo Oy" },
+        images: ["rye.jpg"],
+    };
+
+    test("reads the mandatory fields of a submitted product", () => {
+        expect(get(submitted, "name")).toBe("Rye bread");
+        expect(get(submitted, "producer.name")).toBe("Leipomo Oy");
+        expect(get(submitted, "images[0]")).toBe("rye.jpg");
+    });
+
+    test("shows a placeholder for the optional fields left blank", () => {
+        expect(get(submitted, "category", "Uncategorized")).toBe("Uncategorized");
+        expect(get(submitted, "contents", "Not specified")).toBe("Not specified");
+    });
+
+    test("adds the submitted text price to a cart total after converting it", () => {
+        expect(add(4.5, toNumber(get(submitted, "price")))).toBeCloseTo(7.9, 2);
     });
 });

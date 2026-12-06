@@ -1,4 +1,5 @@
 import filter from "../src/filter.js";
+import toNumber from "../src/toNumber.js";
 
 describe("TC_filter_01: positive and boundary cases", () => {
     test("returns only the active users", () => {
@@ -60,5 +61,40 @@ describe("TC_filter_01: positive and boundary cases", () => {
         const dairy = ["Milk", "Butter", "Cheese"];
 
         expect(filter(products, (name) => dairy.includes(name))).toEqual(expected);
+    });
+});
+
+describe("AI_filter_01: characterize inputs the doc does not cover", () => {
+    test.each([null, undefined])("returns an empty list when the search results are %p", (results) => {
+        expect(filter(results, () => true)).toStrictEqual([]);
+    });
+
+    test("keeps products when the predicate returns a truthy non-boolean value", () => {
+        const products = [{ name: "Milk", stock: 3 }, { name: "Bread", stock: 0 }];
+
+        expect(filter(products, (product) => product.stock)).toStrictEqual([{ name: "Milk", stock: 3 }]);
+    });
+});
+
+describe("AI_filter_02: price filter on imported text prices", () => {
+    test("filters products up to 3 euros when prices are stored as text", () => {
+        const imported = [
+            { name: "Milk", price: "1.20" },
+            { name: "Cheese", price: "6.90" },
+            { name: "Bread", price: " 2.50 " },
+        ];
+
+        expect(filter(imported, (product) => toNumber(product.price) <= 3)).toStrictEqual([
+            { name: "Milk", price: "1.20" },
+            { name: "Bread", price: " 2.50 " },
+        ]);
+    });
+
+    test("leaves out a product whose price cannot be read", () => {
+        const imported = [{ name: "Milk", price: "1,20" }, { name: "Bread", price: "2.50" }];
+
+        expect(filter(imported, (product) => toNumber(product.price) <= 3)).toStrictEqual([
+            { name: "Bread", price: "2.50" },
+        ]);
     });
 });
