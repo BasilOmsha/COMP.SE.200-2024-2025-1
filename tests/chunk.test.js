@@ -1,6 +1,7 @@
 import chunk from "../src/chunk.js";
 import filter from "../src/filter.js";
 
+// toStrictEqual because toEqual ignores undefined items in arrays
 describe("TC_chunk_01: positive cases (pre-planned phase 1 doc)", () => {
     test("splits five search results into pages of two, last page not full", () => {
         const results = ["Bread", "Cheese", "Honey", "Milk", "Butter"];
